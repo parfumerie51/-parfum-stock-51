@@ -134,7 +134,7 @@ $('exportBtn').addEventListener('click',exportBackup);
 $('importBtn').addEventListener('click',()=>$('backupFile').click());
 $('backupFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value=''});
 // Keep the old header shortcut available for compatibility.
-document.querySelector('.brand').addEventListener('click',()=>{let choice=prompt('1 = تصدير نسخة احتياطية\n2 = استرجاع نسخة احتياطية');if(choice==='1')exportBackup();else if(choice==='2')$('backupFile').click()});
+document.querySelector('.brand').addEventListener('click',e=>{if(e.target.closest('#loginBtn'))return;let choice=prompt('1 = تصدير نسخة احتياطية\n2 = استرجاع نسخة احتياطية');if(choice==='1')exportBackup();else if(choice==='2')$('backupFile').click()});
 render();
 initCloudSync();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
