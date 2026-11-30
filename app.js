@@ -2,7 +2,93 @@ let items = JSON.parse(localStorage.getItem('p51_items') || 'null') || INITIAL_C
 let history = JSON.parse(localStorage.getItem('p51_history') || '[]');
 let editingCode=null, movingCode=null, movingType='in', currentView='stock';
 const $=id=>document.getElementById(id);
-function persist(){localStorage.setItem('p51_items',JSON.stringify(items));localStorage.setItem('p51_history',JSON.stringify(history));}
+let cloudUser=null, cloudReady=false, cloudTimer=null, applyingCloud=false;
+function persist(){
+ localStorage.setItem('p51_items',JSON.stringify(items));
+ localStorage.setItem('p51_history',JSON.stringify(history));
+ if(cloudUser && cloudReady && !applyingCloud) scheduleCloudSave();
+}
+function cloudStatus(s){const el=$('cloudStatus');if(el)el.textContent=s}
+function scheduleCloudSave(){
+ clearTimeout(cloudTimer);
+ cloudTimer=setTimeout(async()=>{
+  if(!cloudUser||!cloudReady)return;
+  try{
+   await firebase.firestore().collection('users').doc(cloudUser.uid).set({
+    items,history,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   cloudStatus('✓ المزامنة مفعلة — '+(cloudUser.email||''));
+  }catch(e){console.error(e);cloudStatus('تعذر الحفظ السحابي — البيانات المحلية محفوظة')}
+ },900);
+}
+async function startGoogleLogin(){
+ try{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  await firebase.auth().signInWithPopup(provider);
+ }catch(e){console.error(e);toast('تعذر تسجيل الدخول: '+(e.code||e.message))}
+}
+async function handleCloudLogin(user){
+ cloudUser=user;cloudReady=false;
+ $('loginBtn').textContent='تسجيل الخروج';
+ cloudStatus('جاري فحص المخزون السحابي...');
+ try{
+  const ref=firebase.firestore().collection('users').doc(user.uid);
+  const snap=await ref.get();
+  const localHas=items.length>0||history.length>0;
+  if(!snap.exists){
+   if(localHas){
+    const choice=confirm('أول ربط بهذا الحساب. اضغط موافق لرفع مخزون هذا الهاتف إلى السحابة، أو إلغاء لترك البيانات محلياً دون رفع.');
+    if(choice){
+     await ref.set({items,history,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+     cloudReady=true;cloudStatus('✓ تم رفع المخزون إلى السحابة');
+    }else{
+     cloudStatus('مسجل الدخول — المزامنة متوقفة حتى تختار رفع البيانات');
+     toast('بياناتك المحلية باقية كما هي. سجل الخروج ثم ادخل لاختيار الرفع لاحقاً.');
+    }
+   }else{
+    await ref.set({items,history,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    cloudReady=true;cloudStatus('✓ المزامنة مفعلة');
+   }
+  }else{
+   const cloud=snap.data()||{};
+   const cloudItems=Array.isArray(cloud.items)?cloud.items:[];
+   const cloudHistory=Array.isArray(cloud.history)?cloud.history:[];
+   const cloudHas=cloudItems.length>0||cloudHistory.length>0;
+   if(localHas&&cloudHas){
+    const upload=confirm('لقينا بيانات فالهاتف وبيانات فالسحابة. موافق = رفع بيانات الهاتف وتعويض السحابة. إلغاء = استرجاع بيانات السحابة وتعويض بيانات الهاتف. دير نسخة احتياطية قبل الاختيار.');
+    if(upload){
+     await ref.set({items,history,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+     cloudReady=true;cloudStatus('✓ تم رفع بيانات الهاتف للسحابة');
+    }else{
+     applyingCloud=true;items=cloudItems;history=cloudHistory;persist();applyingCloud=false;
+     cloudReady=true;render();cloudStatus('✓ تم استرجاع المخزون من السحابة');
+    }
+   }else if(cloudHas){
+    applyingCloud=true;items=cloudItems;history=cloudHistory;persist();applyingCloud=false;
+    cloudReady=true;render();cloudStatus('✓ تم استرجاع المخزون من السحابة');
+   }else{
+    await ref.set({items,history,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    cloudReady=true;cloudStatus('✓ المزامنة مفعلة');
+   }
+  }
+ }catch(e){applyingCloud=false;console.error(e);cloudStatus('فشل الاتصال — البيانات المحلية محفوظة');toast('راجع إعدادات Firestore وقواعد الأمان')}
+}
+function initCloudSync(){
+ if(!window.firebase||!window.P51_FIREBASE_CONFIG){cloudStatus('إعداد Firebase غير موجود');return}
+ try{
+  if(!firebase.apps.length)firebase.initializeApp(window.P51_FIREBASE_CONFIG);
+  $('loginBtn').addEventListener('click',async()=>{
+   if(firebase.auth().currentUser){
+    cloudReady=false;await firebase.auth().signOut();cloudUser=null;
+    $('loginBtn').textContent='تسجيل الدخول بـ Google';cloudStatus('تم تسجيل الخروج — البيانات المحلية محفوظة');
+   }else startGoogleLogin();
+  });
+  firebase.auth().onAuthStateChanged(user=>{
+   if(user)handleCloudLogin(user);
+   else{cloudUser=null;cloudReady=false;$('loginBtn').textContent='تسجيل الدخول بـ Google';cloudStatus('المزامنة غير مفعلة — البيانات محلية')}
+  });
+ }catch(e){console.error(e);cloudStatus('خطأ في إعداد Firebase')}
+}
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function low(x){return x.threshold!==null&&x.threshold!==''&&Number(x.quantity)<=Number(x.threshold)}
@@ -50,4 +136,5 @@ $('backupFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.
 // Keep the old header shortcut available for compatibility.
 document.querySelector('.brand').addEventListener('click',()=>{let choice=prompt('1 = تصدير نسخة احتياطية\n2 = استرجاع نسخة احتياطية');if(choice==='1')exportBackup();else if(choice==='2')$('backupFile').click()});
 render();
+initCloudSync();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
