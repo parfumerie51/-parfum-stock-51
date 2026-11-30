@@ -19,9 +19,9 @@ main{max-width:900px;margin:auto;padding:16px 14px 90px}.stats{display:grid;grid
 dialog{background:#181819;color:var(--white);border:1px solid var(--gold);border-radius:16px;width:min(94%,480px);padding:18px}dialog::backdrop{background:#000b}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}.row{display:flex;gap:8px}.row>*{flex:1}.foot{color:#777;font-size:11px;text-align:center;margin-top:24px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#17130b;padding:10px 16px;border-radius:20px;display:none;z-index:10}
 @media(max-width:420px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat b{font-size:18px}.tools{grid-template-columns:1fr}.tools .btn{width:100%}}
-</style></head>
+.brand{align-items:center}.brand #loginBtn{font-size:12px;padding:9px 10px}.brand #cloudStatus{font-size:11px;margin-top:5px;color:var(--muted)}\n</style></head>
 <body>
-<header><div class="brand"><div><h1>PARFUMERIE 51</h1><small>PARFUM STOCK</small></div><div class="crown">♛</div></div></header>
+<header><div class="brand"><div><h1>PARFUMERIE 51</h1><small>PARFUM STOCK</small><div id="cloudStatus" class="meta">المزامنة غير مفعلة</div></div><button class="btn" id="loginBtn" type="button">تسجيل الدخول بـ Google</button></div></header>
 <main>
 <div class="stats"><div class="stat"><span>عدد المراجع</span><b id="total">232</b></div><div class="stat"><span>مجموع المخزون</span><b id="stock">0 ml</b></div><div class="stat"><span>مخزون ناقص</span><b id="lowCount">0</b></div></div>
 <div class="tabs"><button class="tab active" data-view="stock">المخزون</button><button class="tab" data-view="history">سجل العمليات</button><button class="tab" data-view="alerts">تنبيهات النقص</button></div>
@@ -42,5 +42,5 @@ dialog{background:#181819;color:var(--white);border:1px solid var(--gold);border
 <div id="toast" class="toast"></div>
 <dialog id="editDialog"><form method="dialog" id="editForm"><h3 id="dialogTitle">تعديل المرجع</h3><div class="field"><label>الكود</label><input id="fCode" required></div><div class="field"><label>اسم العطر</label><input id="fName" required></div><div class="field"><label>الصنف</label><select id="fCategory"><option>Homme</option><option>Femme</option><option>Unisex</option></select></div><div class="field"><label>الكمية الحالية (ml)</label><input id="fQty" type="number" min="0" step="0.1" required></div><div class="field"><label>حد التنبيه (ml) — اختياري</label><input id="fThreshold" type="number" min="0" step="0.1" placeholder="خليه فارغ إلا ما بغيتيش تنبيه"></div><div class="row"><button class="btn gold" id="saveItem" type="button">حفظ</button><button class="btn" value="cancel">إلغاء</button></div></form></dialog>
 <dialog id="moveDialog"><form method="dialog"><h3 id="moveTitle">تسجيل عملية</h3><div class="field"><label>الكمية بالملليلتر</label><input id="moveQty" type="number" min="0.1" step="0.1" required></div><div class="field"><label>ملاحظة (اختياري)</label><input id="moveNote" placeholder="مثلاً: شراء من المورد"></div><div class="row"><button class="btn gold" id="confirmMove" type="button">تأكيد العملية</button><button class="btn" value="cancel">إلغاء</button></div></form></dialog>
-<script src="catalogue.js"></script><script src="app.js"></script>
+<script src="catalogue.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="app.js"></script>
 </body></html>
