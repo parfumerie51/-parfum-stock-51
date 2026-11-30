@@ -1,3 +1,4 @@
+let hasLocalData = localStorage.getItem('p51_items') !== null || localStorage.getItem('p51_history') !== null;
 let items = JSON.parse(localStorage.getItem('p51_items') || 'null') || INITIAL_CATALOGUE.map(x=>({...x}));
 let history = JSON.parse(localStorage.getItem('p51_history') || '[]');
 let editingCode=null, movingCode=null, movingType='in', currentView='stock';
@@ -6,6 +7,7 @@ let cloudUser=null, cloudReady=false, cloudTimer=null, applyingCloud=false;
 function persist(){
  localStorage.setItem('p51_items',JSON.stringify(items));
  localStorage.setItem('p51_history',JSON.stringify(history));
+ hasLocalData = true;
  if(cloudUser && cloudReady && !applyingCloud) scheduleCloudSave();
 }
 function cloudStatus(s){const el=$('cloudStatus');if(el)el.textContent=s}
@@ -34,7 +36,7 @@ async function handleCloudLogin(user){
  try{
   const ref=firebase.firestore().collection('users').doc(user.uid);
   const snap=await ref.get();
-  const localHas=items.length>0||history.length>0;
+  const localHas=hasLocalData;
   if(!snap.exists){
    if(localHas){
     const choice=confirm('أول ربط بهذا الحساب. اضغط موافق لرفع مخزون هذا الهاتف إلى السحابة، أو إلغاء لترك البيانات محلياً دون رفع.');
