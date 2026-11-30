@@ -84,10 +84,10 @@ async function handleCloudLogin(user){
     }
    }else if(cloudHas){
     applyingCloud=true;items=cloudItems;history=cloudHistory;persist();applyingCloud=false;
-    cloudReady=true;render();cloudStatus('✓ تم استرجاع المخزون من السحابة');
+    cloudReady=true;lastCloudJson=JSON.stringify({items,history});startCloudListener(user);render();cloudStatus('✓ تم استرجاع المخزون من السحابة');
    }else{
     await ref.set({items,history,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    cloudReady=true;cloudStatus('✓ المزامنة مفعلة');
+    cloudReady=true;lastCloudJson=JSON.stringify({items,history});startCloudListener(user);cloudStatus('✓ المزامنة مفعلة');
    }
   }
  }catch(e){applyingCloud=false;console.error(e);cloudStatus('فشل الاتصال — البيانات المحلية محفوظة');toast('راجع إعدادات Firestore وقواعد الأمان')}
