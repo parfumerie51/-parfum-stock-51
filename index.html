@@ -6,24 +6,63 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Parfum Stock | Parfumerie 51</title>
 <style>
-:root{--bg:#0d0d0e;--panel:#181819;--panel2:#222223;--gold:#d7b66b;--gold2:#f0d99e;--muted:#aaa18e;--line:#3b3426;--white:#f6f2e9;--red:#e27a72;--green:#8ec7a0}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-header{padding:20px 16px 14px;background:linear-gradient(135deg,#171717,#090909);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
-.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand h1{margin:0;color:var(--gold2);font-size:21px;letter-spacing:1px}.brand small{color:var(--muted);display:block;margin-top:3px;letter-spacing:2px}.crown{font-size:28px;color:var(--gold)}
-main{max-width:900px;margin:auto;padding:16px 14px 90px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 16px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{display:block;color:var(--gold2);font-size:22px;margin-top:4px}
-.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.backup-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.backup-bar .btn{flex:1;min-width:145px}.tab,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--white);padding:10px 13px;border-radius:11px;cursor:pointer;font:inherit;white-space:nowrap}.tab.active,.btn.gold{background:var(--gold);color:#17130b;border-color:var(--gold);font-weight:700}
-.tools{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}.search,input,select,textarea{background:#202021;color:var(--white);border:1px solid #51452f;border-radius:10px;padding:11px;font:inherit;min-width:0;width:100%}
-.filters{display:flex;gap:8px;margin-bottom:12px}.filters select{flex:1}
-.list{display:grid;gap:8px}.item{background:var(--panel);border:1px solid #332d22;border-radius:13px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px}.item h3{font-size:15px;margin:0 0 5px}.meta{color:var(--muted);font-size:12px}.qty{color:var(--gold2);font-weight:700;font-size:17px;text-align:left}.low{color:var(--red)}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.actions button{font-size:12px;padding:7px 10px}
-.empty{text-align:center;color:var(--muted);padding:28px}.section-title{color:var(--gold2);font-size:16px;margin:18px 0 10px}
-dialog{background:#181819;color:var(--white);border:1px solid var(--gold);border-radius:16px;width:min(94%,480px);padding:18px}dialog::backdrop{background:#000b}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}.row{display:flex;gap:8px}.row>*{flex:1}.foot{color:#777;font-size:11px;text-align:center;margin-top:24px}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#17130b;padding:10px 16px;border-radius:20px;display:none;z-index:10}
-@media(max-width:420px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat b{font-size:18px}.tools{grid-template-columns:1fr}.tools .btn{width:100%}}
+:root{--bg:#0b0b0c;--panel:#151516;--panel2:#202021;--gold:#d7b66b;--gold2:#f2dda6;--muted:#aaa18e;--line:#393123;--white:#f7f3ea;--red:#ed8179;--green:#91cba4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#292216 0%,var(--bg) 48%);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+button,input,select{font:inherit}
+button{transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}
+button:active{transform:scale(.97)}
+header{padding:19px 16px 15px;background:linear-gradient(115deg,#1b1915,#0b0b0c 72%);border-bottom:1px solid #51432a;position:sticky;top:0;z-index:3;box-shadow:0 8px 24px #0007}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:auto}
+.brand h1{margin:0;color:var(--gold2);font-size:21px;letter-spacing:1.4px;font-weight:800}
+.brand small{color:#c0b49a;display:block;margin-top:2px;letter-spacing:2.5px;font-size:10px}
+.brand #cloudStatus{font-size:11px;margin-top:6px;color:var(--muted)}
+.brand #loginBtn{font-size:12px;padding:9px 11px;max-width:150px;white-space:normal}
+main{max-width:900px;margin:auto;padding:17px 14px 100px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.stat{background:linear-gradient(145deg,#1b1a17,#131314);border:1px solid #4a3d27;border-radius:16px;padding:13px 11px;min-width:0;box-shadow:0 5px 15px #0003}
+.stat span{display:block;color:#b8ad98;font-size:11px;line-height:1.4}
+.stat b{display:block;color:var(--gold2);font-size:23px;margin-top:6px;font-weight:800;overflow-wrap:anywhere}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0;padding:2px 0 7px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab,.btn{border:1px solid #51452f;background:#1b1b1c;color:var(--white);padding:10px 14px;border-radius:12px;cursor:pointer;font:inherit;white-space:nowrap}
+.tab{font-size:13px;flex:1}
+.tab.active,.btn.gold{background:linear-gradient(135deg,#f0d99e,#c7a454);color:#17130b;border-color:#e3c47c;font-weight:750;box-shadow:0 4px 12px #b38b3b24}
+.backup-bar{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}
+.backup-bar .btn{flex:1;min-width:135px;font-size:13px}
+.tools{display:grid;grid-template-columns:1fr auto;gap:9px;margin-bottom:11px}
+.search,input,select,textarea{background:#19191a;color:var(--white);border:1px solid #51452f;border-radius:12px;padding:12px;font:inherit;min-width:0;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d7b66b20}
+.tools .btn{min-width:130px}
+.filters{display:flex;gap:9px;margin-bottom:14px}
+.filters select{flex:1;font-size:13px}
+.list{display:grid;gap:10px}
+.item{background:linear-gradient(145deg,#19191a,#131314);border:1px solid #383126;border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;box-shadow:0 5px 15px #0002}
+.item h3{font-size:15px;margin:0 0 5px;color:#fff8e9;font-weight:700}
+.meta{color:#b4aa97;font-size:12px}
+.qty{color:var(--gold2);font-weight:800;font-size:18px;text-align:left;white-space:nowrap}
+.low{color:var(--red)!important}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.actions button{font-size:12px;padding:8px 11px;border-radius:10px}
+.empty{text-align:center;color:var(--muted);padding:32px 16px;background:var(--panel);border:1px dashed #51452f;border-radius:15px}
+.section-title{color:var(--gold2);font-size:17px;margin:19px 0 12px}
+dialog{background:#181819;color:var(--white);border:1px solid var(--gold);border-radius:18px;width:min(94%,480px);padding:19px;box-shadow:0 20px 60px #0009}
+dialog::backdrop{background:#000c;backdrop-filter:blur(3px)}
+dialog h3{color:var(--gold2);margin-top:0}
+.field{margin:12px 0}
+.field label{display:block;color:#c1b59d;font-size:13px;margin-bottom:6px}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+.foot{color:#827968;font-size:11px;text-align:center;margin-top:28px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold2);color:#17130b;padding:11px 17px;border-radius:22px;display:none;z-index:10;box-shadow:0 6px 24px #0008;max-width:90%;text-align:center}
+@media(max-width:520px){main{padding:13px 12px 90px}.stats{gap:7px}.stat{padding:11px 8px;border-radius:13px}.stat b{font-size:19px}.stat span{font-size:10px}.tools{grid-template-columns:1fr}.tools .btn{width:100%}.filters{gap:7px}.filters select{padding:10px 8px;font-size:12px}.item{padding:12px;border-radius:14px}.actions button{flex:1}.brand h1{font-size:19px}.brand #loginBtn{max-width:125px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style></head>
 <body>
-<header><div class="brand"><div><h1>PARFUMERIE 51</h1><small>PARFUM STOCK</small></div><div class="crown">♛</div></div></header>
+<header><div class="brand"><div><h1>PARFUMERIE 51</h1><small>PARFUM STOCK</small><div id="cloudStatus" class="meta">المزامنة غير مفعلة</div></div><button class="btn" id="loginBtn" type="button">تسجيل الدخول بـ Google</button></div></header>
 <main>
-<div class="stats"><div class="stat"><span>عدد المراجع</span><b id="total">232</b></div><div class="stat"><span>مجموع المخزون</span><b id="stock">0 ml</b></div><div class="stat"><span>مخزون ناقص</span><b id="lowCount">0</b></div></div>
+<div class="stats"><div class="stat"><span>عدد المراجع</span><b id="total">232</b></div><div class="stat"><span>مجموع السوائل (ml)</span><b id="stock">0 ml</b></div><div class="stat"><span>مخزون ناقص</span><b id="lowCount">0</b></div></div>
 <div class="tabs"><button class="tab active" data-view="stock">المخزون</button><button class="tab" data-view="history">سجل العمليات</button><button class="tab" data-view="alerts">تنبيهات النقص</button></div>
 <div class="backup-bar" aria-label="النسخ الاحتياطي">
 <button class="btn gold" id="exportBtn" type="button">⬇ حفظ نسخة احتياطية</button>
@@ -32,7 +71,7 @@ dialog{background:#181819;color:var(--white);border:1px solid var(--gold);border
 </div>
 <div id="stockView">
 <div class="tools"><input id="search" class="search" placeholder="قلب بالكود أو اسم العطر..."><button class="btn gold" id="addBtn">＋ إضافة مرجع</button></div>
-<div class="filters"><select id="category"><option value="الكل">جميع الأصناف</option><option>Homme</option><option>Femme</option><option>Unisex</option></select><select id="sort"><option value="code">ترتيب حسب الكود</option><option value="name">ترتيب حسب الاسم</option><option value="quantity">الأكثر مخزوناً</option></select></div>
+<div class="filters"><select id="category"><option value="الكل">جميع الأصناف</option><option>Homme</option><option>Femme</option><option>Unisex</option><option>Matières premières</option></select><select id="sort"><option value="code">ترتيب حسب الكود</option><option value="name">ترتيب حسب الاسم</option><option value="quantity">الأكثر مخزوناً</option></select></div>
 <div id="items" class="list"></div>
 </div>
 <div id="historyView" hidden><h2 class="section-title">آخر العمليات</h2><div id="history" class="list"></div></div>
@@ -40,7 +79,7 @@ dialog{background:#181819;color:var(--white);border:1px solid var(--gold);border
 <div class="foot">البيانات محفوظة على هذا الجهاز. دير نسخة احتياطية بانتظام.</div>
 </main>
 <div id="toast" class="toast"></div>
-<dialog id="editDialog"><form method="dialog" id="editForm"><h3 id="dialogTitle">تعديل المرجع</h3><div class="field"><label>الكود</label><input id="fCode" required></div><div class="field"><label>اسم العطر</label><input id="fName" required></div><div class="field"><label>الصنف</label><select id="fCategory"><option>Homme</option><option>Femme</option><option>Unisex</option></select></div><div class="field"><label>الكمية الحالية (ml)</label><input id="fQty" type="number" min="0" step="0.1" required></div><div class="field"><label>حد التنبيه (ml) — اختياري</label><input id="fThreshold" type="number" min="0" step="0.1" placeholder="خليه فارغ إلا ما بغيتيش تنبيه"></div><div class="row"><button class="btn gold" id="saveItem" type="button">حفظ</button><button class="btn" value="cancel">إلغاء</button></div></form></dialog>
-<dialog id="moveDialog"><form method="dialog"><h3 id="moveTitle">تسجيل عملية</h3><div class="field"><label>الكمية بالملليلتر</label><input id="moveQty" type="number" min="0.1" step="0.1" required></div><div class="field"><label>ملاحظة (اختياري)</label><input id="moveNote" placeholder="مثلاً: شراء من المورد"></div><div class="row"><button class="btn gold" id="confirmMove" type="button">تأكيد العملية</button><button class="btn" value="cancel">إلغاء</button></div></form></dialog>
-<script src="catalogue.js"></script><script src="app.js"></script>
+<dialog id="editDialog"><form method="dialog" id="editForm"><h3 id="dialogTitle">تعديل المرجع</h3><div class="field"><label>الكود</label><input id="fCode" required></div><div class="field"><label>اسم العطر / المادة</label><input id="fName" required></div><div class="field"><label>الصنف</label><select id="fCategory"><option>Homme</option><option>Femme</option><option>Unisex</option><option>Matières premières</option></select></div><div class="field" id="unitField" hidden><label>وحدة القياس للمواد الأولية</label><select id="fUnit"><option value="ml">ml — مليلتر</option><option value="L">L — لتر</option><option value="قطعة">قطعة</option></select></div><div class="field"><label>الكمية الحالية</label><input id="fQty" type="number" min="0" step="0.1" required></div><div class="field"><label>حد التنبيه بنفس وحدة القياس — اختياري</label><input id="fThreshold" type="number" min="0" step="0.1" placeholder="خليه فارغ إلا ما بغيتيش تنبيه"></div><div class="row"><button class="btn gold" id="saveItem" type="button">حفظ</button><button class="btn" value="cancel">إلغاء</button></div></form></dialog>
+<dialog id="moveDialog"><form method="dialog"><h3 id="moveTitle">تسجيل عملية</h3><div class="field"><label id="moveQtyLabel">الكمية</label><input id="moveQty" type="number" min="0.1" step="0.1" required></div><div class="field"><label>ملاحظة (اختياري)</label><input id="moveNote" placeholder="مثلاً: شراء من المورد"></div><div class="row"><button class="btn gold" id="confirmMove" type="button">تأكيد العملية</button><button class="btn" value="cancel">إلغاء</button></div></form></dialog>
+<script src="catalogue.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="app.js"></script>
 </body></html>
